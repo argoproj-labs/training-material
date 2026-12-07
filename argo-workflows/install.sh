@@ -54,15 +54,20 @@ mv ./argo-linux-amd64 /usr/local/bin/argo
 
 echo "3. Starting Argo Server..."
 
+AUTH_MODE=server
 if [ "${AUTHCLIENT:-0}" -eq 1 ]; then
-	echo "Setting Argo Server to Client Auth..."
-	kubectl patch deployment \
-		argo-server \
-		--namespace argo \
-		--type='json' \
-		-p='[{"op": "replace", "path": "/spec/template/spec/containers/0/args", "value": [
+	AUTH_MODE=client
+fi
+
+echo "Setting Argo Server to ${AUTH_MODE} auth..."
+# To reduce confusion when following the courses, we suppress the modals.
+kubectl patch deployment \
+	argo-server \
+	--namespace argo \
+	--type='json' \
+	-p='[{"op": "replace", "path": "/spec/template/spec/containers/0/args", "value": [
             "server",
-            "--auth-mode=client",
+            "--auth-mode='"${AUTH_MODE}"'",
             "--secure=false"
     ]},
     {"op": "replace", "path": "/spec/template/spec/containers/0/readinessProbe/httpGet/scheme", "value": "HTTP"},
@@ -73,26 +78,7 @@ if [ "${AUTHCLIENT:-0}" -eq 1 ]; then
     ]}
     ]' >/dev/null
 
-else
-	echo "Setting Argo Server to Server Auth..."
-	# To reduce confusion when following the courses, we suppress the modals.
-	kubectl patch deployment \
-		argo-server \
-		--namespace argo \
-		--type='json' \
-		-p='[{"op": "replace", "path": "/spec/template/spec/containers/0/args", "value": [
-            "server",
-            "--auth-mode=server",
-            "--secure=false"
-    ]},
-    {"op": "replace", "path": "/spec/template/spec/containers/0/readinessProbe/httpGet/scheme", "value": "HTTP"},
-    {"op": "add", "path": "/spec/template/spec/containers/0/env", "value": [
-      { "name": "FIRST_TIME_USER_MODAL", "value": "false" },
-      { "name": "FEEDBACK_MODAL", "value": "false" },
-      { "name": "NEW_VERSION_MODAL", "value": "false" }
-    ]}
-    ]' >/dev/null
-
+if [ "${AUTH_MODE}" = server ]; then
 	kubectl wait deploy/argo-server --for condition=Available --timeout 2m >/dev/null
 fi
 

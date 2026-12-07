@@ -11,3 +11,7 @@ JSON_PRETTIER_FILTER_REGEX_EXCLUDE: "renovate.json$|.cspell.json$|.markdownlint.
 YAML_PRETTIER_FILTER_REGEX_EXCLUDE: "yamllint.yml$"
 
 MARKDOWN_MARKDOWNLINT_DISABLE_ERRORS: false
+
+# zizmor's online audits (e.g. ref-confusion) need the GitHub API
+ACTION_ZIZMOR_UNSECURED_ENV_VARIABLES:
+  - GITHUB_TOKEN
