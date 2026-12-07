@@ -6,7 +6,8 @@ kind: CronWorkflow
 metadata:
   name: hello-cron
 spec:
-  schedule: "* * * * *"
+  schedules:
+    - "* * * * *"
   workflowSpec:
     entrypoint: main
     templates:
@@ -17,7 +18,7 @@ spec:
           args: ["hello world"]
 ```
 
-When it should be run is set in the `schedule` field, in the example every minute.
+When it should be run is set in the `schedules` field, a list of cron expressions. In the example it runs every minute.
 
 Lets created this cron workflow:
 
