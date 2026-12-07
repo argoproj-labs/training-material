@@ -27,6 +27,6 @@ Create a workflow:
 
 `kubectl -n argo apply -f hello-workflow.yaml`{{execute}}
 
-Then you can wait for it to complete (around 1m):
+Then you can wait for it to complete. This can take a few minutes the first time, while the images are pulled. If the wait times out, run it again:
 
-`kubectl -n argo wait workflows/hello --for condition=Completed --timeout 2m`{{execute}}
+`kubectl -n argo wait workflows/hello --for condition=Completed --timeout 5m`{{execute}}

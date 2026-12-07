@@ -1,6 +1,6 @@
 #!/bin/bash
 echo
-echo "It typically takes between 1m and 2m to get Argo Workflows ready."
+echo "It typically takes a few minutes to get Argo Workflows ready."
 echo
 echo "Any problems? Visit the repo to open an issue: https://github.com/argoproj-labs/training-material"
 echo
@@ -79,16 +79,16 @@ kubectl patch deployment \
     ]' >/dev/null
 
 if [ "${AUTH_MODE}" = server ]; then
-	kubectl wait deploy/argo-server --for condition=Available --timeout 2m >/dev/null
+	kubectl wait deploy/argo-server --for condition=Available --timeout 5m >/dev/null
 fi
 
 echo "4. Waiting for the Workflow Controller to be available..."
 kubectl rollout restart deployment workflow-controller >/dev/null
-kubectl wait deploy/workflow-controller --for condition=Available --timeout 2m >/dev/null
+kubectl wait deploy/workflow-controller --for condition=Available --timeout 5m >/dev/null
 
 echo "5. Waiting for the Argo Server to be available..."
 kubectl rollout restart deployment argo-server >/dev/null
-kubectl wait deploy/argo-server --for condition=Available --timeout 2m >/dev/null
+kubectl wait deploy/argo-server --for condition=Available --timeout 5m >/dev/null
 
 echo
 echo "Ready"
