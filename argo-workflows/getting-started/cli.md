@@ -12,7 +12,7 @@ To check it is installed correctly:
 
 You should see something like this:
 
-![UI](../assets/version.png)
+![argo version output](../assets/version.png)
 
 Let's run a workflow!
 
