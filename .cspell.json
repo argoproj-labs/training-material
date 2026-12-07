@@ -18,6 +18,7 @@
         "MINIO",
         "Pipekit",
         "PODNAME",
+        "pgsty",
         "Serviceaccount",
         "accesskey",
         "argoproj",
