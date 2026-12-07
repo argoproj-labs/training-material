@@ -39,6 +39,7 @@ Notice how the two items ran at the same time.
 You can also loop over a sequence of numbers using `withSequence`:
 
 ```yaml
+      parallelism: 5
       dag:
         tasks:
           - name: print-message
@@ -66,6 +67,8 @@ STEP                     TEMPLATE  PODNAME                         DURATION  MES
 ```
 
 See how 5 pods were run at the same time, and that their names have the item value in them, zero-indexed?
+
+`parallelism: 5` limits this template to 5 pods running at once. Any more wait until one finishes. A small cluster like this one can run out of resources if a loop starts lots of pods together.
 
 ## Exercise
 

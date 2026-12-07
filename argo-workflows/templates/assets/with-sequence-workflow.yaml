@@ -6,6 +6,7 @@ spec:
   entrypoint: main
   templates:
     - name: main
+      parallelism: 5
       dag:
         tasks:
           - name: print-message
