@@ -33,6 +33,14 @@
       "versioningTemplate": "{{#if versioning}}{{{versioning}}}{{else}}semver{{/if}}",
       "depNameTemplate": "argoproj/argo-events",
       "datasourceTemplate": "github-releases"
+    },
+    {
+      "fileMatch": ["^\\.github/workflows/killercoda\\.yml$"],
+      "matchStrings": [
+        "KILLERCODA_CLI_VERSION: (?<currentValue>\\S+)"
+      ],
+      "depNameTemplate": "killercoda-cli",
+      "datasourceTemplate": "pypi"
     }
   ]
 }

@@ -1,0 +1,38 @@
+# Validate Killercoda scenario structure (index.json syntax, steps, step files).
+# This does not test runtime behaviour: scripts and course commands are not run.
+---
+name: Killercoda
+
+on:
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate scenarios
+    runs-on: ubuntu-latest
+    env:
+      KILLERCODA_CLI_VERSION: 1.3.0
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Validate scenarios
+        run: |
+          status=0
+          for index in argo-workflows/*/index.json; do
+            scenario=$(dirname "$index")
+            echo "::group::$scenario"
+            if ! (cd "$scenario" && pipx run --spec "killercoda-cli==${KILLERCODA_CLI_VERSION}" killercoda-cli validate); then
+              echo "::error file=$index::Killercoda validation failed for $scenario"
+              status=1
+            fi
+            echo "::endgroup::"
+          done
+          exit "$status"
