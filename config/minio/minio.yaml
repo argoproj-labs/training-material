@@ -18,7 +18,7 @@ spec:
         - command:
             - /bin/sh
             - -ce
-            - /usr/bin/docker-entrypoint.sh minio -S /etc/minio/certs/ server --console-address :9001 /export
+            - /usr/bin/docker-entrypoint.sh silo -S /etc/minio/certs/ server --console-address :9001 /export
           env:
             - name: MINIO_ROOT_USER
               value: "argoproj"
@@ -26,8 +26,10 @@ spec:
               value: "sup3rs3cr3tp4ssw0rd1"
             - name: MINIO_BROWSER_LOGIN_ANIMATION
               value: "off"
-          image: minio/minio
-          imagePullPolicy: Always
+          # Silo is a maintained fork of the MinIO server, which no longer publishes
+          # community images. It keeps the S3 API, console and MINIO_* settings.
+          image: docker.io/pgsty/silo:RELEASE.2026-12-07T07-00-00Z@sha256:03a0c8c46c8d171499b7a7765aaea4e868b1efa6c2706b792f863ceffcf3a293
+          imagePullPolicy: IfNotPresent
           name: minio
           ports:
             - containerPort: 9000
@@ -228,7 +230,8 @@ spec:
       serviceAccountName: minio-job
       containers:
         - name: minio-mc
-          image: "minio/mc"
+          # Maintained fork of the MinIO client
+          image: docker.io/pgsty/mc:RELEASE.2026-12-07T07-00-00Z@sha256:a06865b0188e26e91e710f38ade6025c71de209a90035607822f1518f949e6b9
           imagePullPolicy: IfNotPresent
           command: ["/bin/sh", "/config/initialize"]
           env:
