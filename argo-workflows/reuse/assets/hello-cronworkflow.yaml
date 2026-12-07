@@ -3,7 +3,8 @@ kind: CronWorkflow
 metadata:
   name: hello-cron
 spec:
-  schedule: "* * * * *"
+  schedules:
+    - "* * * * *"
   workflowSpec:
     workflowTemplateRef:
       name: hello
