@@ -26,6 +26,6 @@ And the **Argo Server** provides a user interface and API:
 
 ## Wait for everything to be ready
 
-Before we proceed, let's wait (around 1 minute to 2 minutes) for our deployments to be available:
+Before we proceed, let's wait for our deployments to be available. This can take a few minutes. If the wait times out, run it again:
 
-`kubectl -n argo wait deploy --all --for condition=Available --timeout 2m`{{execute}}
+`kubectl -n argo wait deploy --all --for condition=Available --timeout 5m`{{execute}}

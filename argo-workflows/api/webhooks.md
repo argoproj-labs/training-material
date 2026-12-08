@@ -67,4 +67,9 @@ hello-u7mnk: hello events
 ## Exercise
 
 Update the workflow event binding to add annotations to created workflows.
-Hint: read the docs linked above.
+
+Hints:
+
+* Read [Customizing the Workflow Meta-Data](https://argo-workflows.readthedocs.io/en/latest/events/#customizing-the-workflow-meta-data) in the docs.
+* The values under `submit.metadata` are expressions, like the `selector`. The event payload is `payload`, so the message is `payload.message`.
+* A fixed string must be quoted inside the expression, for example `'"my-value"'`.
