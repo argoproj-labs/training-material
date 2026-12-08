@@ -13,7 +13,6 @@ kubectl create ns argo >/dev/null
 kubectl create serviceaccount argo-workflow -n argo >/dev/null
 kubectl config set-context --current --namespace=argo >/dev/null
 kubectl apply --server-side -f https://github.com/argoproj/argo-workflows/releases/download/${ARGO_WORKFLOWS_VERSION}/install.yaml >/dev/null
-kubectl apply -f https://raw.githubusercontent.com/argoproj-labs/training-material/main/config/minio/minio.yaml >/dev/null
 kubectl apply -f https://raw.githubusercontent.com/argoproj-labs/training-material/main/config/argo-workflows/canary-workflow.yaml >/dev/null
 kubectl apply -f https://raw.githubusercontent.com/argoproj-labs/training-material/main/config/argo-workflows/patchpod.yaml >/dev/null
 # install.yaml was applied server-side, so this must be too, or kubectl warns about a missing annotation
@@ -45,6 +44,13 @@ subjects:
   name: argo-workflow
   namespace: argo
 EOF
+
+# MinIO is only needed by scenarios that use artifacts or Argo Events. It is
+# heavy for a small Killercoda VM, so those scenarios opt in with MINIO=1.
+if [ "${MINIO:-0}" -eq 1 ]; then
+	echo "Installing MinIO..."
+	kubectl apply -f https://raw.githubusercontent.com/argoproj-labs/training-material/main/config/minio/minio.yaml >/dev/null
+fi
 
 echo "2. Installing Argo CLI..."
 
@@ -89,6 +95,12 @@ kubectl -n argo rollout status deployment/workflow-controller --timeout=10m >/de
 
 echo "5. Waiting for the Argo Server to be available..."
 kubectl -n argo rollout status deployment/argo-server --timeout=10m >/dev/null || READY=0
+
+if [ "${MINIO:-0}" -eq 1 ]; then
+	echo "6. Waiting for MinIO to be available..."
+	kubectl -n argo rollout status deployment/minio --timeout=10m >/dev/null || READY=0
+	kubectl -n argo wait job/minio-job --for=condition=complete --timeout=10m >/dev/null || READY=0
+fi
 
 echo
 if [ "${READY}" -eq 1 ]; then
