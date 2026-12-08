@@ -81,7 +81,7 @@ kubectl patch deployment \
 
 # Killercoda can be slow to pull images and start pods, so allow plenty of time.
 # The controller picks up its configmap without a restart, and the patch above
-# already rolls out a new argo-server, so wait for the rollouts to finish.
+# already rolls out a new argo-server, so wait for both to finish rolling out.
 READY=1
 
 echo "4. Waiting for the Workflow Controller to be available..."
