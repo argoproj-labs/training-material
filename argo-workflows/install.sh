@@ -16,7 +16,8 @@ kubectl apply --server-side -f https://github.com/argoproj/argo-workflows/releas
 kubectl apply -f https://raw.githubusercontent.com/argoproj-labs/training-material/main/config/minio/minio.yaml >/dev/null
 kubectl apply -f https://raw.githubusercontent.com/argoproj-labs/training-material/main/config/argo-workflows/canary-workflow.yaml >/dev/null
 kubectl apply -f https://raw.githubusercontent.com/argoproj-labs/training-material/main/config/argo-workflows/patchpod.yaml >/dev/null
-kubectl apply -f https://raw.githubusercontent.com/argoproj-labs/training-material/main/config/argo-workflows/workflows-controller-configmap.yaml >/dev/null
+# install.yaml was applied server-side, so this must be too, or kubectl warns about a missing annotation
+kubectl apply --server-side -f https://raw.githubusercontent.com/argoproj-labs/training-material/main/config/argo-workflows/workflows-controller-configmap.yaml >/dev/null
 cat <<EOF | kubectl apply -f - >/dev/null
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole
@@ -78,17 +79,21 @@ kubectl patch deployment \
     ]}
     ]' >/dev/null
 
-if [ "${AUTH_MODE}" = server ]; then
-	kubectl wait deploy/argo-server --for condition=Available --timeout 5m >/dev/null
-fi
+# Killercoda can be slow to pull images and start pods, so allow plenty of time.
+# The controller picks up its configmap without a restart, and the patch above
+# already rolls out a new argo-server, so wait for the rollouts to finish.
+READY=1
 
 echo "4. Waiting for the Workflow Controller to be available..."
-kubectl rollout restart deployment workflow-controller >/dev/null
-kubectl wait deploy/workflow-controller --for condition=Available --timeout 5m >/dev/null
+kubectl -n argo rollout status deployment/workflow-controller --timeout=10m >/dev/null || READY=0
 
 echo "5. Waiting for the Argo Server to be available..."
-kubectl rollout restart deployment argo-server >/dev/null
-kubectl wait deploy/argo-server --for condition=Available --timeout 5m >/dev/null
+kubectl -n argo rollout status deployment/argo-server --timeout=10m >/dev/null || READY=0
 
 echo
-echo "Ready"
+if [ "${READY}" -eq 1 ]; then
+	echo "Ready"
+else
+	echo "Argo Workflows is not ready yet. It may still be starting. Check with:"
+	echo "  kubectl -n argo get pods"
+fi
